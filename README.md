@@ -7,7 +7,7 @@
 ![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![Matplotlib](https://img.shields.io/badge/Charts-Matplotlib-11557C)
 
-**Live app:** _link added after deployment_ · Python Programming (MCA411-2), CIA 3
+**Live app:** [cia-radar.streamlit.app](https://cia-radar.streamlit.app) · Python Programming (MCA411-2), CIA 3
 
 ![CIA Radar overview](docs/overview.png)
 
