@@ -1,6 +1,4 @@
 # Theme: "Classic Blue & Adobe" (chosen 21 Nov 2026, Theme Studio).
-# Navy carries everything calm; Adobe orange is kept for what needs attention now.
-# Inter Tight for headings, Inter for text. Light/dark follow each viewer's system setting.
 
 [theme]
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, system-ui, sans-serif"

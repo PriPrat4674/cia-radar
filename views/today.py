@@ -184,7 +184,7 @@ def render(ctx: Ctx):
         _whole_day(ctx, day, scheduled, recorded, unmarked)
         _extra_prompt(ctx, day, scheduled, recorded, taken)
 
-    # ---- one tap for a normal day ---------------------------------------------------
+    # one tap for normal day
     if not unmarked.empty:
         st.markdown(f":red-background[**{len(unmarked)} class(es) not marked yet**] — "
                     + ", ".join(f"{as_time(r['start_time']):%H:%M} {ctx.subject_names.get(int(r['subject_id']), '?').title()}"
@@ -199,7 +199,7 @@ def render(ctx: Ctx):
     elif not recorded.empty:
         st.caption("Every class for this day is marked.")
 
-    # ---- the day's classes --------------------------------------------------------
+    # the day's classes, recorded or not, in a table for editing
     st.subheader(f"Classes on {day:%A %d %B}")
     names = ctx.subject_names
     rows = []
@@ -265,7 +265,7 @@ def render(ctx: Ctx):
             st.markdown(f":orange-background[**{len(claims)} claimed class(es) today:**] "
                         + ", ".join(f"{r['Subject'].title()} ({r['Status']})" for _, r in claims.iterrows()))
 
-    # ---- an extra class that did not actually happen ------------------------------------
+    # -extra class that did not actually happen
     extras = recorded[recorded["is_extra"] == 1] if not recorded.empty else recorded
     if not extras.empty:
         names = ctx.subject_names
@@ -282,7 +282,7 @@ def render(ctx: Ctx):
             except DatabaseError as exc:
                 show_error(exc)
 
-    # ---- any other extra class (a different time, or a second one) ------------------
+    # any other extra class
     slot_start, slot_end = as_time(ctx.settings["extra_start"]), as_time(ctx.settings["extra_end"])
     with st.expander("Add another extra class"):
         with st.form(rev_key("extra")):

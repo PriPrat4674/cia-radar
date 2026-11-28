@@ -128,7 +128,7 @@ class Database:
         if self.on_change is not None:
             self.on_change()
 
-    # ---- connection handling -------------------------------------------
+    # handle connection
     def connection(self):
         try:
             if self._conn is None:
@@ -156,7 +156,7 @@ class Database:
             finally:
                 self._conn = None
 
-    # ---- low-level SQL --------------------------------------------------
+    # low-level SQL
     def execute(self, sql: str, params=()):
         with self._lock:
             result = self._execute(sql, params)
@@ -206,7 +206,7 @@ class Database:
                 frame[col] = pd.to_datetime(frame[col].map(as_datetime))
         return frame
 
-    # ---- CRUD helpers ---------------------------------------------------
+    # CRUD helper
     @staticmethod
     def _check(table: str, columns):
         if table not in TABLES:
@@ -264,7 +264,7 @@ class Database:
             return self.query(f"SELECT * FROM {table} WHERE trimester_id = %s ORDER BY {order_by}", [trimester_id])
         return self.query(f"SELECT * FROM {table} ORDER BY {order_by}")
 
-    # ---- day flags ------------------------------------------------------
+    # day flag
     def set_day_flag(self, day, **values) -> None:
         """Set day-level answers (no_extra, working_day) without losing the other flag for that day."""
         found = self.query("SELECT id FROM day_flags WHERE class_date = %s", [day])
@@ -273,7 +273,7 @@ class Database:
         else:
             self.update("day_flags", int(found.iloc[0]["id"]), values)
 
-    # ---- settings -------------------------------------------------------
+    # setting
     def settings(self) -> dict:
         values = dict(DEFAULT_SETTINGS)
         frame = self.query("SELECT name, value FROM settings")
@@ -287,7 +287,7 @@ class Database:
         self.execute("DELETE FROM settings WHERE name = %s", [name])
         self.execute("INSERT INTO settings (name, value) VALUES (%s, %s)", [name, str(value)])
 
-    # ---- schema ---------------------------------------------------------
+    # schema
     def init_schema(self) -> None:
         script = SCHEMA_FILE.read_text()
         script = "\n".join(line for line in script.splitlines() if not line.strip().startswith("--"))

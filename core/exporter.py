@@ -1,9 +1,4 @@
-"""Writes everything in the database back into a dataset workbook (CIA_Radar_Dataset.xlsx).
-
-The workbook has the same sheets the importer reads, plus a few columns that make the round trip exact
-(per-subject weights, extra-class flags, day flags). Importing the exported file into an empty database
-gives back the same records, which is how the online app keeps changes across restarts.
-"""
+"""Writes everything in the database back into a dataset workbook (CIA_Radar_Dataset.xlsx)."""
 import datetime as dt
 import io
 

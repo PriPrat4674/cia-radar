@@ -1,9 +1,4 @@
-"""Object-oriented rules: attendance rules and internal-mark components.
-
-Each family has an abstract base class and concrete subclasses, so a subject
-can mix rules (85% AND a fixed number of absent hours) and the app treats
-them all the same way (polymorphism).
-"""
+"""Object-oriented rules: attendance rules and internal-mark components."""
 import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -17,9 +12,7 @@ NOT_COUNTED = ["Cancelled", "Pending"]
 STATUSES = ["Present", "Absent", *CLAIM_STATUSES, *NOT_COUNTED]
 
 
-# --------------------------------------------------------------------------
-# Attendance rules
-# --------------------------------------------------------------------------
+# attendance rules
 @dataclass
 class RuleResult:
     ok: bool
@@ -140,9 +133,7 @@ def band_marks(pct: float, bands: pd.DataFrame) -> float:
     return float(eligible["marks"].max()) if not eligible.empty else 0.0
 
 
-# --------------------------------------------------------------------------
-# Internal-mark components
-# --------------------------------------------------------------------------
+# internal mark components
 @dataclass
 class ComponentResult:
     name: str

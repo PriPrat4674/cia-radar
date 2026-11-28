@@ -1,18 +1,13 @@
-"""Every chart in the app, drawn with Matplotlib.
-
-Charts follow the app theme ("Classic Blue & Adobe") and redraw in the viewer's light
-or dark mode (set_mode). Navy for the main series, orange/red only for what needs attention.
-"""
+"""Every chart in the app, drawn with Matplotlib."""
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from matplotlib import font_manager  # noqa: E402
+import matplotlib.pyplot as plt  
+import numpy as np  
+import pandas as pd  
+from matplotlib import font_manager  
 
-# "Classic Blue & Adobe" (Theme Studio, 21 Nov 2026). Navy is the calm series colour; Adobe orange and red
-# are kept for what needs attention. The names are the three series slots; CRITICAL is for alerts only.
+
 THEMES = {
     "light": {"SURFACE": "#FBF8F3", "INK": "#0F2340", "INK_2": "#5A6478", "MUTED": "#5A6478", "GRID": "#E6DED1",
               "AXIS": "#D9D0C2", "INDIGO": "#0F4C81", "ROSE": "#3E7B6E", "GOLD": "#6B5A8E", "CRITICAL": "#A8231F",
@@ -40,7 +35,6 @@ def set_mode(mode: str):
 
 set_mode("light")
 
-# Use the theme's fonts when they are installed on the machine; otherwise close substitutes.
 _installed = {f.name for f in font_manager.fontManager.ttflist}
 plt.rcParams["font.family"] = next((f for f in ("Inter", "Inter Tight", "Helvetica Neue", "Arial")
                                     if f in _installed), "DejaVu Sans")

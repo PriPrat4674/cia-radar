@@ -1,8 +1,4 @@
-"""All the numbers the app shows, worked out with NumPy and Pandas.
-
-Functions here take DataFrames and return DataFrames; they never touch the
-database or Streamlit, which keeps them easy to test.
-"""
+"""All the numbers the app shows, worked out with NumPy and Pandas."""
 import datetime as dt
 import math
 
@@ -13,9 +9,7 @@ from .rules import CLAIM_STATUSES, NOT_COUNTED, PlannedHoursRule, SubjectPolicy,
 from .timeutil import DAY_NAMES, as_date, as_time, is_third_saturday, minutes, week_start
 
 
-# --------------------------------------------------------------------------
-# Calendar
-# --------------------------------------------------------------------------
+# calender
 def last_class_day(tri):
     """Last day on which classes run: the earlier of the last teaching day and the day before exams."""
     end = as_date(tri.get("end_date"))
@@ -58,10 +52,7 @@ def scheduled_classes(timetable: pd.DataFrame, d0: dt.date, d1: dt.date, tri, ho
         d += dt.timedelta(days=1)
     return pd.DataFrame(rows, columns=cols)
 
-
-# --------------------------------------------------------------------------
-# Attendance
-# --------------------------------------------------------------------------
+# attendance
 def gets_attendance_marks(subject) -> bool:
     kind = str(subject.get("marks_type") or "").strip().lower()
     return kind not in ("practical",) and "not graded" not in kind
@@ -224,12 +215,7 @@ def weekly_attendance(att, subjects) -> pd.DataFrame:
     return g.reset_index()
 
 
-# --------------------------------------------------------------------------
-# Tasks
-# --------------------------------------------------------------------------
-# Intensity of a task, from the hours between being posted and being due. The limits come from
-# your own Classroom history (Nov 2026): 26 tasks had under 3 hours (work finished in class),
-# only 6 had 3-12 hours, 27 had 12-24 hours (posted in the morning, due at midnight), the rest a day or more.
+# tasks
 INTENSE = {"Extreme", "High"}
 
 
@@ -281,9 +267,7 @@ def deadline_clashes(tasks: pd.DataFrame) -> pd.DataFrame:
     return g[g["count"] >= 2]
 
 
-# --------------------------------------------------------------------------
-# Workload
-# --------------------------------------------------------------------------
+# workload
 def extra_class_expected(d: dt.date, tri, holidays, settings, no_extra_days=()) -> bool:
     """Is the daily extra class (time and subject decided on the day) expected on d?"""
     start, until = as_date(settings.get("extra_daily_from") or None), as_date(settings.get("extra_daily_until") or None)
@@ -350,9 +334,7 @@ def weekly_load(load: pd.DataFrame, task_weight: float = 1.0) -> pd.DataFrame:
     return w
 
 
-# --------------------------------------------------------------------------
-# Weekly performance review
-# --------------------------------------------------------------------------
+# weekly performance review
 def college_minutes(att) -> pd.DataFrame:
     """Minutes at college per day, estimated from the first and the last class attended."""
     rows = {}
@@ -421,9 +403,7 @@ def hours_by_week_and_subject(att, subjects) -> pd.DataFrame:
     return a.groupby(["week", "subject"])["hours"].sum().unstack(fill_value=0)
 
 
-# --------------------------------------------------------------------------
-# Subject analytics
-# --------------------------------------------------------------------------
+# subject analytics
 def subject_summary(att_table: pd.DataFrame, tasks: pd.DataFrame, subjects: pd.DataFrame, load: pd.DataFrame) -> pd.DataFrame:
     """One row per subject: attendance, task habits, marks and its share of the workload.
 
@@ -462,10 +442,7 @@ def time_pairs(tasks: pd.DataFrame) -> pd.DataFrame:
         return tasks
     return tasks[tasks["hours_given"].notna() & tasks["hours_taken"].notna() & (tasks["hours_given"] > 0)]
 
-
-# --------------------------------------------------------------------------
-# Planned hours (e.g. 75 for theory + practical subjects) and missing days
-# --------------------------------------------------------------------------
+# planned hours
 def hours_projection(att, subjects, kp, timetable, tri, holidays, settings, today: dt.date) -> pd.DataFrame:
     """For each subject with planned hours: held so far, still timetabled, projected total and any shortfall.
 

@@ -1,94 +1,131 @@
-# CIA Radar: Workload and Attendance Tracker
+# CIA Radar
 
-A personal college tracker for CHRIST (Deemed to be University) students, built with Streamlit, Pandas, NumPy,
-Matplotlib and MySQL for the Python Programming course (MCA411-2, CIA 3).
+**A Streamlit dashboard that tells a CHRIST University student, at a glance, whether this week is under control: deadlines, attendance per subject and internal marks.**
 
-It answers four questions a student has every week:
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B?logo=streamlit&logoColor=white)
+![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Charts-Matplotlib-11557C)
 
-- **How heavy is this week, and do any deadlines clash?** Class hours from the timetable, extra classes and tasks due are combined into a weekly load.
-- **Am I safe on attendance?** Per subject, against the 85% rule (or a fixed absent-hours limit), with two totals: claims counted and not counted.
-- **What are my internal marks so far?** CIA parts are scaled, labs averaged and attendance marks read from the bands; marks with decimals are always rounded up.
-- **How did my week go?** Tasks due against done, attendance and time at college.
+**Live app:** _link added after deployment_ · Python Programming (MCA411-2), CIA 3
 
-## Screens
+![CIA Radar overview](docs/overview.png)
 
-| Screen | What it does |
+## Why
+
+Attendance lives in Knowledge Pro, deadlines in Google Classroom, marks on paper and the timetable in an image.
+None of them answers what a student actually asks: *Can I miss Monday? Which subject is close to 85%? What do I
+need in CIA 3?* CIA Radar puts everything in one place and answers those questions.
+
+## Features
+
+- **Overview**: the week at a glance, next deadline, deadline clashes, "can miss X of Y classes left" per subject,
+  and "what if I miss the next day?"
+- **Attendance**: two totals per subject (claims counted and not counted) against the 85% rule or a fixed limit,
+  planned-hours check, a register with unmarked periods in red, and one form to fill them.
+- **Internal marks**: CIA 1 / 2 / 3 scaled by the handbook rule, labs averaged, attendance marks from the bands, and
+  the marks still needed for a target. Marks with decimals are always rounded up.
+- **Workload and weekly review**: load from classes, extra classes and tasks; task intensity from the time given;
+  due-vs-done and weekly performance charts.
+- **Today**: "Attended all classes" in one tap, swap a period's subject (Library → Operating System), extra class,
+  holiday or event.
+- **Setup**: trimesters, subjects, timetable and holidays; import the dataset workbook, or download all data as one.
+- **View-only by default**: anyone can look; changes need the edit passcode.
+
+## Tech stack
+
+| Tool | Used for |
 |---|---|
-| **Dashboard** | |
-| Overview | One-glance week: what needs attention, next deadline, week's load, lowest attendance, due-vs-done chart, coming up with intensity, attendance per subject ("can miss X of Y left"), what if I miss the next day |
-| Attendance | Both totals per subject, classes you can still miss, planned hours, trend, register with unfilled periods in red, daily record, claims, Knowledge Pro check |
-| Subject analytics | Subjects side by side, one subject in detail, time given against time taken, lab marks by subject |
-| Internal marks | Scaled marks per part, totals rounded up to the next whole mark, marks still needed for a target, lab histogram |
-| Weekly review | Per-week performance figures and charts |
-| **Record** | |
-| Today | "Attended all classes" in one tap, mark or swap each class (e.g. Library → Operating System), daily extra-class question, whole-day holiday/cancel/event, "what if I miss today?" |
-| Tasks | Quick add from one line of text, full form, high-intensity flag, mark done, edit and delete |
-| Setup | Trimesters, subjects, timetable, holidays, daily extra class, attendance-mark bands, workbook import and download |
+| Streamlit | screens, forms, editable tables |
+| Pandas, NumPy | attendance, workload and marks calculations |
+| Matplotlib | every chart, in light and dark versions |
+| MySQL 8.4 (`mysql-connector-python`) | storage, through parameterised SQL |
+| openpyxl | reading and writing the dataset workbooks |
 
-## Run it on your computer
+## How it works
 
-1. Start MySQL and install the packages:
+```mermaid
+flowchart LR
+    W["data/CIA_Radar_Dataset.xlsx"] -->|loaded on start| M[(MySQL)]
+    M <--> A[Streamlit app]
+    A -. online: every change saved back .-> W
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+- **On a computer**, the app uses the local MySQL server.
+- **Online** (Streamlit Community Cloud), the machine is wiped on every restart. The app therefore starts its own
+  MySQL 8.4, loads the workbook from this repository, and saves every change back into that workbook on GitHub.
+  The workbook is the permanent record.
 
-2. Copy `.streamlit/secrets.example.toml` to `.streamlit/secrets.toml` and fill in your MySQL user name, password and an edit passcode.
-3. Start the app:
+## Project structure
 
-   ```bash
-   streamlit run app.py
-   ```
-
-4. On first run, upload `CIA_Radar_Dataset.xlsx` on the welcome screen. The `cia_radar` database and its
-   tables are created automatically.
-
-Anyone can view the app; changes need the edit passcode.
-
-## How the code is organised
-
-| File | Role | Syllabus unit |
+| Path | What it holds | Syllabus unit |
 |---|---|---|
-| `core/db.py` | `Database` class over the Python DB-API (`mysql-connector-python`): connection, parameterised SQL, CRUD | Unit 5 |
-| `schema.sql` | Table definitions | Unit 5 |
-| `core/rules.py` | Abstract classes `AttendanceRule` and `Component` with subclasses; `SubjectPolicy`, `InternalMarks` | Unit 2 (OOP) |
-| `core/validators.py` | Regular expressions for subject codes, dates and the quick-add task line; custom exception | Unit 2 (re, exceptions) |
-| `core/calc.py` | Attendance, workload and review figures with Pandas and NumPy (grouping, masks, hierarchical index) | Unit 3 |
-| `core/charts.py` | Bar, stacked bar, horizontal bar, line, histogram, stem, scatter and violin plots; light and dark colours | Unit 4 (Matplotlib) |
-| `views/*.py`, `app.py` | Streamlit screens: tabs, columns, forms, editable tables | Unit 4 (Streamlit) |
-| `core/importer.py`, `core/timeutil.py` | Custom modules: workbook import and date helpers | Unit 1 |
-| `core/exporter.py`, `core/embedded.py`, `core/github_sync.py` | Custom modules: save all data as a workbook, the online app's own MySQL server, saving online changes to GitHub | Units 1 and 5 |
+| `app.py`, `views/` | Streamlit screens: navigation, tabs, forms, editable tables | 4 |
+| `core/db.py`, `schema.sql` | `Database` class over the DB-API: connection, parameterised SQL, CRUD; table definitions | 5 |
+| `core/rules.py` | abstract classes for attendance rules and internal-mark components | 2 (OOP) |
+| `core/validators.py` | regular expressions, input checks, custom exception | 2 |
+| `core/calc.py` | attendance, workload, review and planned-hours figures (grouping, masks, hierarchical index) | 3 |
+| `core/charts.py` | bar, stacked bar, line, histogram, stem, scatter and violin plots | 4 |
+| `core/importer.py`, `core/exporter.py`, `core/assignments.py` | workbook in and out of the database | 1 |
+| `core/embedded.py`, `core/github_sync.py` | the online app's own MySQL server; saving online changes to GitHub | 1, 5 |
+| `core/timeutil.py` | date, time and rounding helpers | 1 |
+| `data/` | the two dataset workbooks | |
 
-Every record belongs to a trimester, and subjects, thresholds, mark weights and attendance bands are stored in tables,
-so another trimester is added through Setup or the workbook without changing code.
+Every record belongs to a trimester, and subjects, thresholds, mark weights and attendance bands are stored in
+tables, so a new trimester is added through Setup or the workbook without changing code.
 
-## Put it online (Streamlit Community Cloud)
+## Run it locally
 
-Streamlit Community Cloud runs the app on a Linux machine whose disk is wiped on every restart. So the online app
-runs its **own MySQL 8.4 server on that machine** (`core/embedded.py`), and the **workbook in this repository is
-the permanent record**:
+Needs Python 3.13 and a running MySQL server.
 
-1. On start, the app downloads the official MySQL 8.4 server for Linux, starts it (reachable only by the app),
-   and loads `data/CIA_Radar_Dataset.xlsx` (plus `data/Assignments_Dataset.xlsx` the very first time).
-2. Every change made online (with the edit passcode) is written back into `data/CIA_Radar_Dataset.xlsx` on
-   GitHub a few seconds later (`core/exporter.py`, `core/github_sync.py`), so the next start loads it.
-3. `packages.txt` installs the two Linux libraries MySQL needs.
+```bash
+git clone https://github.com/PriPrat4674/cia-radar.git
+cd cia-radar
+pip install -r requirements.txt
+cp .streamlit/secrets.example.toml .streamlit/secrets.toml   # fill in your MySQL password and a passcode
+streamlit run app.py
+```
 
-Steps:
+On first run, upload `data/CIA_Radar_Dataset.xlsx` on the welcome screen. The database and its tables are created
+automatically.
 
-1. Push this folder to a GitHub repository (`app.py` at the top). `.streamlit/secrets.toml` is never uploaded.
-2. On GitHub, create a fine-grained personal access token for this repository only, with **Contents: Read and
-   write**.
-3. On share.streamlit.io, deploy the repository with main file `app.py`; under **Advanced settings** pick
-   Python 3.13 and paste the secrets in the format of Option B in `.streamlit/secrets.example.toml`.
+## Deploy on Streamlit Community Cloud
 
-The first visit after a restart takes a minute or two while MySQL is downloaded and started.
-To make the online data match your computer, use Setup → Import → *Save all data as a workbook* locally and
-replace `data/CIA_Radar_Dataset.xlsx` in the repository with the downloaded file.
+1. Create a fine-grained GitHub token for this repository only, with **Contents: Read and write**.
+2. On [share.streamlit.io](https://share.streamlit.io), deploy this repository with main file `app.py` and Python 3.13.
+3. Under **Advanced settings → Secrets**, paste:
+
+   ```toml
+   edit_passcode = "your-passcode"
+
+   [mysql]
+   embedded = true
+
+   [github]
+   token = "github_pat_..."
+   repo = "PriPrat4674/cia-radar"
+   ```
+
+The first visit after a restart takes a minute or two while MySQL starts.
 
 ## Testing
 
-The app was tested at three levels (unit, module and combined) on a throwaway in-memory SQLite database, so the
-tests never touched real data: single functions, the workbook import against real documents (Knowledge Pro totals
-and the Trimester 1 marks card), saving a workbook and loading it back exactly, the online save-and-restart cycle
-against a stand-in GitHub server, and every screen of the app. The test files are kept outside this repository.
+Tested at three levels on a throwaway database: single functions; modules against real documents (the Knowledge Pro
+report, and the Trimester 1 marks card, which the marks calculation reproduces exactly); saving and reloading the
+workbook; the online save-and-restart cycle; and every screen of the app. The test files are kept outside this
+repository.
+
+## Security
+
+- `.streamlit/secrets.toml` is git-ignored: passwords and the token live only in secrets.
+- The GitHub token can reach this one repository only.
+- The online MySQL server listens only inside the app's own machine (127.0.0.1).
+
+## Roadmap
+
+- Google Classroom sync for new tasks
+- Reminders before deadlines
+
+## Author
+
+Priya · 2 MCA A, CHRIST (Deemed to be University), Bangalore Central Campus

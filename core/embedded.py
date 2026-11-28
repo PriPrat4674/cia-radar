@@ -1,14 +1,4 @@
-"""A private MySQL server for the online app (Streamlit Community Cloud).
-
-Streamlit Community Cloud runs only Python, on a Linux machine whose disk is wiped on every restart.
-With `embedded = true` under [mysql] in the secrets, the app:
-
-1. downloads the official MySQL 8.4 server for Linux (once per machine start),
-2. starts it on the same machine, listening only to the app (127.0.0.1),
-3. and, while the database is empty, loads the workbooks (see seed_if_empty).
-
-On a Mac (for testing) the installed MySQL (Homebrew) is used instead of downloading one.
-"""
+"""A private MySQL server for the online app (Streamlit Community Cloud)."""
 import os
 import platform
 import shutil

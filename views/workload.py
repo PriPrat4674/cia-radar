@@ -1,8 +1,4 @@
-"""Overview: the one-glance dashboard (layout from the Theme Studio mock-up).
-
-Heading → one "needs attention" box → four key figures → weekly chart beside what is coming up →
-attendance by subject → "what if I miss the next class day?". Detail lives on the other pages.
-"""
+"""Overview: the one-glance dashboard (layout from the Theme Studio mock-up)."""
 import datetime as dt
 import html
 
@@ -134,7 +130,7 @@ def render(ctx: Ctx):
     short = _short(ctx.subjects)
     colour = {sid: t["series"][i % len(t["series"])] for i, sid in enumerate(core["subject_id"])}
 
-    # ---- heading ---------------------------------------------------------------
+    # heading
     start = as_date(ctx.tri["start_date"])
     shown_day = min(ctx.today, calc.last_class_day(ctx.tri) or ctx.today)
     this_week = week_start(shown_day)
@@ -151,7 +147,7 @@ def render(ctx: Ctx):
     st.html(f'<div class="cr-head"><h1>Week {week_no} <span class="flair">at a glance</span></h1>'
             f'<p>{_e(sub)} &nbsp;{tag}</p></div>')
 
-    # ---- one attention box ---------------------------------------------------------
+    # one attention box
     urgent, other = _attention(ctx, tasks, weeks, table, this_week)
     if urgent or other:
         box = st.error if urgent else st.warning
@@ -161,7 +157,7 @@ def render(ctx: Ctx):
             with st.expander(f"{len(lines) - 3} more to look at"):
                 st.markdown("\n".join(f"- {x}" for x in lines[3:]))
 
-    # ---- four key figures ----------------------------------------------------------
+    # four key figures
     open_tasks = tasks[(tasks["completed"] != 1) & tasks["due_at"].notna()]
     upcoming = open_tasks[open_tasks["hours_left"] >= 0].sort_values("due_at")
     cards = []
@@ -201,7 +197,7 @@ def render(ctx: Ctx):
         f'<div class="cr-card{" alert" if alert else ""}"><h4>{_e(h)}</h4><div class="v">{_e(v)}</div>'
         f'<div class="s" title="{_e(s)}">{_e(s)}</div></div>' for h, v, s, alert in cards) + "</div>")
 
-    # ---- weekly chart beside what is coming up ------------------------------------
+    # weekly chart and upcoming tasks
     left, right = st.columns([1.35, 1])
     with left:
         review = calc.weekly_review(ctx.tri, ctx.att, tasks, ctx.subjects, shown_day)
@@ -224,7 +220,7 @@ def render(ctx: Ctx):
         body = "".join(rows) or f'<p style="color:{t["muted"]};margin:0">Nothing due. Add tasks in Record → Tasks.</p>'
         st.html(f'<div class="cr-card"><h4>Coming up</h4>{body}{clash_html}</div>')
 
-    # ---- attendance by subject --------------------------------------------------------
+    # attendance by subject
     if not core.empty:
         remaining = calc.remaining_hours(ctx.timetable, ctx.tri, ctx.holidays, ctx.settings, ctx.today)
         projection = calc.hours_projection(ctx.att, ctx.subjects, ctx.kp, ctx.timetable, ctx.tri, ctx.holidays,

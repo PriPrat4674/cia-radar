@@ -1,16 +1,4 @@
-"""Saves the app's data into the dataset workbook on GitHub after every change.
-
-The online app's MySQL server starts empty after each restart and is filled from the workbook, so the
-workbook in the GitHub repository is the permanent record. Settings come from the [github] secrets:
-
-    [github]
-    token = "github_pat_..."              # fine-grained token: this repository only, Contents read and write
-    repo = "your-user/cia-radar"
-    branch = "main"                       # optional
-    path = "data/CIA_Radar_Dataset.xlsx"  # optional
-
-Saving runs in the background a few seconds after the last change, so several quick edits make one commit.
-"""
+"""Saves the app's data into the dataset workbook on GitHub after every change."""
 import base64
 import json
 import threading
@@ -36,7 +24,7 @@ class WorkbookSync:
         self._lock = threading.Lock()
         self.status = {"state": "idle", "at": None, "error": ""}
 
-    # ---- GitHub contents API --------------------------------------------
+    # github contents API
     def _request(self, method: str, url: str, body=None):
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=data, method=method, headers={
@@ -80,7 +68,7 @@ class WorkbookSync:
             body["sha"] = found["sha"]
         self._request("PUT", self._url(), body)
 
-    # ---- called after every change --------------------------------------
+    # called after change
     def changed(self) -> None:
         """Note a change; the workbook is saved once the edits stop for `delay` seconds."""
         with self._lock:

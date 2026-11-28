@@ -144,7 +144,7 @@ def render(ctx: Ctx):
     read_only_note(ctx)
     tabs = st.tabs(["Trimester", "Subjects", "Timetable", "Holidays", "Rules", "Import"])
 
-    # ---- trimester -----------------------------------------------------------
+    # trimester
     with tabs[0]:
         st.subheader(ctx.tri["name"])
         with st.form(rev_key("tri")):
@@ -180,7 +180,7 @@ def render(ctx: Ctx):
                 except DatabaseError as exc:
                     show_error(exc)
 
-    # ---- subjects ------------------------------------------------------------
+    # subjects
     with tabs[1]:
         st.caption("Weights are the marks each part is worth in the internal total. Leave them blank if the formula for a "
                    "subject is not confirmed. 'Max absent hours' is for subjects with a fixed allowance; the stricter rule applies.")
@@ -227,7 +227,7 @@ def render(ctx: Ctx):
             prepare, {"trimester_id": ctx.tid})
         st.caption("Deleting a subject also deletes its timetable slots, attendance and tasks.")
 
-    # ---- timetable -------------------------------------------------------------
+    # timetable
     with tabs[2]:
         t = ctx.timetable
         if not t.empty:
@@ -268,7 +268,7 @@ def render(ctx: Ctx):
             "Hours": st.column_config.NumberColumn(min_value=0, max_value=4, step=1, default=1)},
             prepare_slot, {"trimester_id": ctx.tid}, height=420)
 
-    # ---- holidays ----------------------------------------------------------------
+    # holidays
     with tabs[3]:
         third = st.toggle("Every third Saturday is a holiday", value=ctx.settings["third_saturday_holiday"] == "1",
                           disabled=not ctx.passcode_ok)
@@ -289,7 +289,7 @@ def render(ctx: Ctx):
             "Date": st.column_config.DateColumn(format="DD-MM-YYYY", required=True),
             "Reason": st.column_config.TextColumn(width="large")}, prepare_holiday, can_edit=ctx.passcode_ok)
 
-    # ---- rules -------------------------------------------------------------------
+    # rules
     with tabs[4]:
         s = ctx.settings
         with st.form(rev_key("rules")):
@@ -326,7 +326,7 @@ def render(ctx: Ctx):
             "From %": st.column_config.NumberColumn(min_value=0.0, max_value=100.0, step=1.0, required=True),
             "Marks": st.column_config.NumberColumn(min_value=0.0, max_value=5.0, step=1.0, required=True)}, prepare_band, can_edit=ctx.passcode_ok)
 
-    # ---- import --------------------------------------------------------------------
+    # import
     with tabs[5]:
         st.subheader("Assignments dataset")
         _assignments_box(ctx.db, ctx.passcode_ok)

@@ -1,7 +1,4 @@
-"""CIA Radar: Workload and Attendance Tracker.
-
-Run with:  streamlit run app.py
-"""
+"""CIA Radar: Workload and Attendance Tracker."""
 import datetime as dt
 import hmac
 from pathlib import Path

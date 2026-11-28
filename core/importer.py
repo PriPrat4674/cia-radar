@@ -1,9 +1,4 @@
-"""Loads the dataset workbook (CIA_Radar_Dataset.xlsx) into the database.
-
-The importer is driven entirely by what the workbook contains: any number
-of trimesters, subjects, timetable slots and records. Adding a trimester
-later means adding rows to the workbook and importing again.
-"""
+"""Loads the dataset workbook (CIA_Radar_Dataset.xlsx) into the database."""
 import datetime as dt
 
 import pandas as pd
@@ -46,7 +41,7 @@ def handbook_weights(total_marks, marks_type) -> dict:
         return {"w_cia1": None, "w_cia2": None, "w_cia3": None, "w_lab": None, "w_att": None}
     internal = float(total_marks) / 2                     # CIA is half the course marks (50:50)
     if kind == "practical":
-        # Pure practical courses (e.g. Research Methodology, C Programming) have no attendance marks,
+        # Pure practical courses have no attendance marks,
         # so the whole internal share comes from CIA I : II : III in the 20 : 50 : 20 ratio.
         return {"w_cia1": round(internal * 20 / 90, 4), "w_cia2": round(internal * 50 / 90, 4),
                 "w_cia3": round(internal * 20 / 90, 4), "w_lab": None, "w_att": None}
@@ -107,7 +102,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
     rule = {str(r["Setting"]): r["Value"] for _, r in rules.iterrows()} if not rules.empty else {}
     exam_start = as_date(rule.get("University (theory) exams start"))
 
-    # ---- settings and bands ---------------------------------------------
+    # settings and bands
     for key, name in [("Daily extra-class slot start", "extra_start"), ("Daily extra-class slot end", "extra_end")]:
         if as_time(rule.get(key)):
             db.set_setting(name, as_time(rule[key]).strftime("%H:%M"))
@@ -122,7 +117,6 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
         db.insert_many("attendance_bands", [{"min_pct": float(r.iloc[0]), "marks": float(r.iloc[2])} for _, r in bands.iterrows()])
         report.add("attendance bands", len(bands))
 
-    # ---- holidays (shared by all trimesters) ------------------------------
     # A row whose reason starts with "Working day" is the opposite: a third Saturday that had classes.
     holidays = _sheet(book, "Holidays")
     is_working = lambda r: (_text(r.get("Reason")) or "").lower().startswith("working day")
@@ -137,7 +131,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
            if as_date(r.get("Date")) and as_date(r["Date"]) not in existing and not is_working(r)]
     report.add("holidays", db.insert_many("holidays", new))
 
-    # ---- trimesters -------------------------------------------------------
+    # trimester
     trimesters = _sheet(book, "Trimesters").sort_values("Start date")
     in_db = db.table("trimesters")
     starts = [as_date(d) for d in trimesters["Start date"]]
@@ -179,7 +173,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
                 chosen = _text(t["Trimester"])
         return chosen
 
-    # ---- subjects ---------------------------------------------------------
+    # subjects
     subject_ids = {}
     for _, s in _sheet(book, "Subjects").iterrows():
         tri = _text(s["Trimester"])
@@ -223,7 +217,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
             for _, s in db.table("subjects", tid).iterrows():
                 subject_ids[(name, s["name"])] = int(s["id"])
 
-    # ---- timetable --------------------------------------------------------
+    # timetable
     rows = []
     for _, r in _sheet(book, "Timetable").iterrows():
         tri = _text(r["Trimester"])
@@ -235,7 +229,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
                      "hours": int(_num(r.get("Hours")) or 0)})
     report.add("timetable slots", db.insert_many("timetable", rows))
 
-    # ---- Knowledge Pro totals ----------------------------------------------
+    # Knowledge pro total
     rows = []
     for _, r in _sheet(book, "Attendance_Summary").iterrows():
         tri, key = _text(r["Trimester"]), (_text(r["Trimester"]), _text(r["Subject name"]))
@@ -244,9 +238,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
                          "conducted": int(r["Conducted"]), "present": int(r["Present"])})
     report.add("Knowledge Pro totals", db.insert_many("kp_totals", rows))
 
-    # ---- daily attendance -------------------------------------------------
-    # New trimesters get every row. A trimester already in the app only gets periods it does not have yet
-    # (same date and start time), so nothing recorded in the app is ever overwritten.
+    # daily attendance
     recorded = set()
     for name in tri_ids:
         if name not in fresh:
@@ -308,7 +300,7 @@ def import_workbook(db: Database, source, replace: bool = False) -> ImportReport
     if first_extra and not db.settings().get("extra_daily_from"):
         db.set_setting("extra_daily_from", first_extra.isoformat())
 
-    # ---- tasks and marks ----------------------------------------------------
+    # tasks and marks
     rows = []
     for _, r in _sheet(book, "Assessments").iterrows():
         tri, subject, title = _text(r.get("Trimester")), _text(r.get("Subject name")), _text(r.get("Title"))
