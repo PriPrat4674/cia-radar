@@ -15,6 +15,8 @@ DOWNLOADS = {
     "x86_64": f"https://cdn.mysql.com/archives/mysql-8.4/mysql-{MYSQL_VERSION}-linux-glibc2.28-x86_64-minimal.tar.xz",
     "aarch64": f"https://cdn.mysql.com/archives/mysql-8.4/mysql-{MYSQL_VERSION}-linux-glibc2.28-aarch64.tar.xz",
 }
+LIB_DIRS = ["/usr/lib/x86_64-linux-gnu", "/lib/x86_64-linux-gnu", "/usr/lib/aarch64-linux-gnu",
+            "/lib/aarch64-linux-gnu", "/usr/lib64", "/usr/lib", "/lib"]
 DEFAULT_PORT = 3307                       # not 3306, so it never clashes with a MySQL already on the computer
 _lock = threading.Lock()
 
@@ -59,6 +61,35 @@ def find_server(config, home: Path) -> Path:
     return _download(home)
 
 
+def _find_lib(name: str):
+    return next((Path(d, name) for d in LIB_DIRS if Path(d, name).exists()), None)
+
+
+def library_env(home: Path) -> dict:
+    """Environment for running mysqld on Linux.
+
+    MySQL asks for libaio.so.1, but Debian 13 ships it as libaio.so.1t64 (package libaio1t64),
+    so a link with the old name is made in the app's own folder and put on LD_LIBRARY_PATH.
+    """
+    env = dict(os.environ)
+    if platform.system() != "Linux":
+        return env
+    if _find_lib("libnuma.so.1") is None:
+        raise EmbeddedError("MySQL needs the libnuma library: packages.txt must list libnuma1.")
+    if _find_lib("libaio.so.1") is not None:
+        return env
+    found = _find_lib("libaio.so.1t64")
+    if found is None:
+        raise EmbeddedError("MySQL needs the libaio library: packages.txt must list libaio1t64.")
+    libs = home / "lib"
+    libs.mkdir(parents=True, exist_ok=True)
+    link = libs / "libaio.so.1"
+    if not link.is_symlink():
+        link.symlink_to(found)
+    env["LD_LIBRARY_PATH"] = os.pathsep.join(p for p in (str(libs), env.get("LD_LIBRARY_PATH", "")) if p)
+    return env
+
+
 def _reachable(port: int) -> bool:
     import mysql.connector
     try:
@@ -84,24 +115,28 @@ def start(config: dict) -> dict:
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             common.append("--user=root")          # MySQL refuses to run as root unless told to
         log = home / "mysqld.log"
+        home.mkdir(parents=True, exist_ok=True)
+        env = library_env(home)
         if not data.exists():
-            home.mkdir(parents=True, exist_ok=True)
             done = subprocess.run([mysqld, *common, "--initialize-insecure", f"--log-error={log}"],
-                                  capture_output=True, text=True)
+                                  capture_output=True, text=True, env=env)
             if done.returncode != 0:
                 raise EmbeddedError("The built-in MySQL server could not be set up.", _tail(log) or done.stderr)
         # The socket path must stay short (Unix limit of about 100 characters), so it goes in /tmp.
         socket = Path(tempfile.gettempdir()) / f"cia_radar_{port}.sock"
-        server = subprocess.Popen([mysqld, *common, f"--port={port}", "--bind-address=127.0.0.1",
-                          f"--socket={socket}", f"--pid-file={home / 'mysqld.pid'}",
-                          f"--log-error={log}", "--mysqlx=OFF", "--skip-log-bin", "--performance-schema=OFF",
-                          "--innodb-buffer-pool-size=64M"],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        errors = home / "mysqld.stderr"            # e.g. a missing library, reported before the log starts
+        with open(errors, "w") as err:
+            server = subprocess.Popen([mysqld, *common, f"--port={port}", "--bind-address=127.0.0.1",
+                                       f"--socket={socket}", f"--pid-file={home / 'mysqld.pid'}",
+                                       f"--log-error={log}", "--mysqlx=OFF", "--skip-log-bin",
+                                       "--performance-schema=OFF", "--innodb-buffer-pool-size=64M"],
+                                      stdout=subprocess.DEVNULL, stderr=err, start_new_session=True, env=env)
         for _ in range(120):
             if _reachable(port):
                 return settings
             if server.poll() is not None:          # the server stopped: report its log straight away
-                raise EmbeddedError("The built-in MySQL server stopped while starting.", _tail(log))
+                raise EmbeddedError("The built-in MySQL server stopped while starting.",
+                                    (_tail(errors) + "\n" + _tail(log)).strip())
             time.sleep(1)
         raise EmbeddedError("The built-in MySQL server did not start in time.", _tail(log))
 
