@@ -1,0 +1,47 @@
+# Theme: "Classic Blue & Adobe" (chosen 21 Nov 2026, Theme Studio).
+# Navy carries everything calm; Adobe orange is kept for what needs attention now.
+# Inter Tight for headings, Inter for text. Light/dark follow each viewer's system setting.
+
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, system-ui, sans-serif"
+headingFont = "'Inter Tight':https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,600;0,700;1,500&display=swap, system-ui, sans-serif"
+headingFontWeights = 700
+baseRadius = "6px"
+buttonRadius = "6px"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#0F4C81"
+backgroundColor = "#F2EDE5"
+secondaryBackgroundColor = "#FBF8F3"
+textColor = "#0F2340"
+linkColor = "#0F4C81"
+borderColor = "#DDD3C4"
+dataframeBorderColor = "#DDD3C4"
+dataframeHeaderBackgroundColor = "#EAE3D8"
+
+# Light sidebar in light mode, so Streamlit's own sidebar widgets stay readable.
+[theme.light.sidebar]
+backgroundColor = "#E9E2D6"
+secondaryBackgroundColor = "#FBF8F3"
+textColor = "#0F2340"
+borderColor = "#D9D0C2"
+
+[theme.dark]
+primaryColor = "#F08A4B"
+backgroundColor = "#0B1A30"
+secondaryBackgroundColor = "#12243F"
+textColor = "#EDE5D8"
+linkColor = "#9CC7EE"
+borderColor = "#213656"
+dataframeBorderColor = "#213656"
+dataframeHeaderBackgroundColor = "#12243F"
+
+[theme.dark.sidebar]
+backgroundColor = "#07111F"
+secondaryBackgroundColor = "#12243F"
+textColor = "#EADFCF"
+borderColor = "#213656"
+
+[browser]
+gatherUsageStats = false

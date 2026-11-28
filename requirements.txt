@@ -1,0 +1,6 @@
+streamlit==1.67.0
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+mysql-connector-python>=9.0
+openpyxl>=3.1
